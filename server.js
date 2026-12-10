@@ -155,7 +155,7 @@ app.all("/twiml", (req, res) => {
   }
   activeCalls += 1;
   setTimeout(() => { activeCalls = Math.max(0, activeCalls - 1); }, config.limits.maxCallMinutes * 60_000 + 30_000);
-  res.type("text/xml").send(buildTwiml({ wsUrl: publicWsUrl(req), name, goal }));
+  res.type("text/xml").send(buildTwiml({ wsUrl: publicWsUrl(req), name, goal, voice: params.voice }));
 });
 
 app.post("/api/call-status", (req, res) => {

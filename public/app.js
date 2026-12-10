@@ -55,6 +55,11 @@ $("phone-call-btn").addEventListener("click", async () => {
 });
 
 // ---------- browser call ----------
+// Dev/test hook: ?voice=<elevenlabs-voice-id> overrides the TTS voice for auditioning.
+function getVoiceParam() {
+  const v = new URLSearchParams(location.search).get("voice") || "";
+  return /^[A-Za-z0-9]{20}$/.test(v) ? v : "";
+}
 let device = null;
 let activeCall = null;
 
@@ -80,7 +85,7 @@ $("browser-call-btn").addEventListener("click", async () => {
       backToForm();
     });
     await device.register();
-    activeCall = await device.connect({ params: { name: form.name, goal: form.goal } });
+    activeCall = await device.connect({ params: { name: form.name, goal: form.goal, voice: getVoiceParam() } });
     activeCall.on("accept", () => {
       $("form-card").classList.add("hidden");
       $("call-card").classList.remove("hidden");

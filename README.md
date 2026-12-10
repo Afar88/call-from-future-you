@@ -64,6 +64,7 @@ No secrets in the repo — everything is env vars. Twilio webhook signature vali
 
 ## Changelog
 
+- **2026-12-10** — Voice audition hook: `?voice=<elevenlabs-voice-id>` URL param overrides the TTS voice for a browser call.
 - **2026-12-10** — Added in-memory transcript capture of recent calls at `/api/debug/transcripts` for end-to-end voice-loop verification.
 - **2026-12-10** — Fixed browser calling: Voice SDK v2 `device.connect()` returns a Promise and the device must register first; found via live test call.
 - **2026-12-10** — Deployed to Render: https://call-from-future-you.onrender.com (auto-deploys from main).
