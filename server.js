@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { WebSocketServer } from "ws";
 import { fileURLToPath } from "node:url";
 import { config } from "./src/config.js";
-import { attachRelay } from "./src/relay.js";
+import { attachRelay, getTranscripts } from "./src/relay.js";
 import { createOutboundCall, createVoiceToken, isValidSignature } from "./src/twilioApi.js";
 import { buildTwiml, validPhone } from "./src/twiml.js";
 
@@ -62,6 +62,10 @@ function publicWsUrl(req) {
 }
 
 // ---------- routes ----------
+app.get("/api/debug/transcripts", (_req, res) => {
+  res.json(getTranscripts());
+});
+
 app.get("/health", (_req, res) => {
   res.json({
     ok: true,

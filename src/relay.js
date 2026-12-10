@@ -7,6 +7,21 @@ const send = (ws, msg) => {
   if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
 };
 
+// In-memory transcript of recent calls, for debugging the voice loop end-to-end.
+const recentTranscripts = [];
+export function getTranscripts() {
+  return recentTranscripts;
+}
+function recordTranscript(session, entry) {
+  let t = recentTranscripts.find((x) => x.id === session.transcriptId);
+  if (!t) {
+    t = { id: session.transcriptId, name: session.name, goal: session.goal, startedAt: new Date().toISOString(), entries: [] };
+    recentTranscripts.unshift(t);
+    if (recentTranscripts.length > 5) recentTranscripts.pop();
+  }
+  t.entries.push({ t: new Date().toISOString(), ...entry });
+}
+
 export class FutureSelfSession {
   constructor(ws, { name, goal, logger = console }) {
     this.ws = ws;
@@ -29,6 +44,7 @@ export class FutureSelfSession {
     this.abort = null;
     this.ended = false;
     this.closing = false;
+    this.transcriptId = Math.random().toString(36).slice(2, 10);
   }
 
   openingLine() {
@@ -40,6 +56,7 @@ export class FutureSelfSession {
     this.busy = true;
     this.exchangeCount += 1;
     this.messages.push({ role: "user", content: text });
+    recordTranscript(this, { who: "caller", text });
 
     // Nudge toward the close when we near the exchange cap.
     if (this.exchangeCount >= config.limits.maxExchanges - 2 && !this.closing) {
@@ -67,6 +84,7 @@ export class FutureSelfSession {
       }
       send(this.ws, { type: "text", token: "", last: true });
       this.messages.push({ role: "assistant", content: full });
+      recordTranscript(this, { who: "future-self", text: full });
 
       if (this.exchangeCount >= config.limits.maxExchanges && !this.ended) {
         this.ended = true;
