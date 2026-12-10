@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call From Future You</title>
+<meta name="description" content="A phone call from yourself, ten years from now.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📞</text></svg>">
+</head>
+<body>
+<main>
+  <header>
+    <h1>📞 Call From Future You</h1>
+    <p>Your phone rings. The caller is you — ten years from now, calling to tell you it worked.</p>
+  </header>
+
+  <section class="card" id="form-card">
+    <label for="name">Your first name</label>
+    <input type="text" id="name" autocomplete="given-name" placeholder="Destiny" maxlength="60">
+
+    <label for="goal">The one goal you're working towards</label>
+    <textarea id="goal" placeholder="e.g. become a software engineer and build things people use" maxlength="300"></textarea>
+
+    <label for="phone">Your phone number <span class="muted">(international format)</span></label>
+    <input type="tel" id="phone" autocomplete="tel" placeholder="+234 801 234 5678">
+
+    <label class="confirm-row">
+      <input type="checkbox" id="confirm">
+      <span>I want future-me to call this number. I understand calls cost a little credit and last at most 3 minutes.</span>
+    </label>
+
+    <div class="btn-row">
+      <button class="big-btn" id="phone-call-btn">📱 Call my phone</button>
+      <button class="big-btn secondary" id="browser-call-btn">🎧 Talk in browser</button>
+    </div>
+    <p class="muted small center">Browser calls are free-ish and instant — no phone needed.</p>
+    <p id="form-error" class="error"></p>
+  </section>
+
+  <section class="card hidden" id="call-card">
+    <div class="live-dot"></div>
+    <h2 id="call-state">Connecting…</h2>
+    <p class="muted" id="call-hint">Speak naturally. Interrupt any time — they're you, they won't mind.</p>
+    <button class="big-btn" id="hangup-btn">Hang up</button>
+  </section>
+
+  <footer class="muted small center">
+    Built for the Twilio Voice AI Hackathon · <a href="https://github.com/Afar88/call-from-future-you">source</a>
+  </footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@twilio/voice-sdk@2/dist/twilio.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

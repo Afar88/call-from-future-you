@@ -1,2 +1,67 @@
-# call-from-future-you
-A phone call from yourself, 10 years from now — Twilio Voice AI Hackathon, Track 2: The Voice-First NPC
+# 📞 Call From Future You
+
+## How to test in 2 minutes
+
+**Live link:** _deploying — URL goes here when live_
+
+1. Open the live link on your phone or laptop.
+2. Enter your **first name** and **one goal** you're working towards — make it real, the call is better that way.
+3. **Fastest path — browser call:** tap **"Talk in browser"** (no phone number needed). Your browser becomes the phone. Allow microphone access when asked.
+4. **Full experience — phone call:** enter your number in international format (`+234…`, `+1…`), tick the confirmation box, tap **"Call my phone"**. Your phone rings within seconds.
+5. The caller is you, ten years from now. Talk naturally. Interrupt them any time. The call ends with one concrete thing to do this week — and hangs itself up after at most 3 minutes.
+
+Test notes:
+- The confirmation checkbox is required for both call types.
+- Rate limits are part of the demo: max 2 calls per phone number per day, 5 per network per hour.
+
+## What it is
+
+An entry for the **Twilio Voice AI Hackathon, Track 2: The Voice-First NPC**.
+
+A user opens a simple web page and enters their first name, their phone number, and one goal they're working towards. Their phone rings — and the caller is their future self, ten years on. Future-them is warm, proud and specific: the goal is already achieved, they react to whatever you say, answer questions about your (their) life, and never break character. The call always ends with one concrete thing to do this week.
+
+## How it's built
+
+```
+Browser / PSTN phone
+        │           Twilio Voice SDK (browser) ──► TwiML App ──┐
+        ▼                                                      ▼
+  Express server ── POST /api/call ──► Twilio REST API ──► outbound call
+        │                                                      │
+        └────────────── POST /twiml ◄──────────────────────────┘
+        │              <Connect><ConversationRelay url=wss://…/relay>
+        ▼
+  WebSocket /relay ◄── transcripts in (prompt msgs), text tokens out (streamed TTS)
+        │
+        ▼
+  LLM (OpenAI-compatible streaming) ── persona prompt: "you are them, 10 years older"
+```
+
+- **Twilio Conversation Relay** handles speech-to-text, text-to-speech, barge-in (interruptions) and the call itself. Our server just streams text back and forth over a WebSocket.
+- **Streaming LLM tokens**: sentences are forwarded to the caller the moment the model finishes them, so the voice starts replying in about a second instead of waiting for the whole response.
+- **Interruptions**: Conversation Relay's built-in turn detection — speak over future-you and they stop and listen.
+- **Voice**: ElevenLabs voice via Conversation Relay configuration, chosen to sound warm and slightly older.
+- **Persona**: the system prompt in `src/persona.js` is the whole character — same person, ten years older, goal achieved, one small step at the end.
+
+## Anti-abuse (it calls real phones — this matters)
+
+- Confirmation checkbox required before any call is placed.
+- Max **2 calls per phone number per day**, **5 per IP per hour**, **4 concurrent calls**.
+- Hard 3-minute cap enforced server-side (`end` message to the relay).
+- Phone numbers validated to international format; Twilio errors (invalid number, unverified trial destination) surface as friendly messages.
+- Twilio-side: a usage trigger caps spending inside the hackathon credit (console setup — see below).
+
+## Setup (operator)
+
+1. `npm install`, copy `.env.example` to `.env` and fill it in.
+2. **Twilio**: create account, buy a number, set env vars. For browser calling: create an **API key** (Account → API keys) and a **TwiML App** (Voice → TwiML Apps) whose Voice URL is `https://your-host/twiml` (POST).
+3. **Usage trigger**: Console → Billing → Usage triggers — set one below your credit amount so spending stops before the money runs out.
+4. `npm start`. Tests: `npm test`.
+
+## Security
+
+No secrets in the repo — everything is env vars. Twilio webhook signature validation is supported. The LLM key is server-side only; the browser only ever receives a short-lived (15-minute) Voice SDK token.
+
+## Changelog
+
+- **2026-12-10** — Initial build: PSTN outbound calls, browser calling via Voice SDK, Conversation Relay session with streaming LLM persona, anti-abuse rate limits, 3-minute call cap, 8/8 tests passing.
