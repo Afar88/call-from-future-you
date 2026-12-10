@@ -2,7 +2,7 @@
 
 ## How to test in 2 minutes
 
-**Live link:** _deploying — URL goes here when live_
+**Live link:** https://call-from-future-you.onrender.com
 
 1. Open the live link on your phone or laptop.
 2. Enter your **first name** and **one goal** you're working towards — make it real, the call is better that way.
@@ -64,4 +64,6 @@ No secrets in the repo — everything is env vars. Twilio webhook signature vali
 
 ## Changelog
 
+- **2026-12-10** — Deployed to Render: https://call-from-future-you.onrender.com (auto-deploys from main).
+- **2026-12-10** — Fixed conversation history shape rejected by strict providers; default model `google/gemini-3.1-flash-lite` (≈1.3 s to first spoken sentence).
 - **2026-12-10** — Initial build: PSTN outbound calls, browser calling via Voice SDK, Conversation Relay session with streaming LLM persona, anti-abuse rate limits, 3-minute call cap, 8/8 tests passing.
