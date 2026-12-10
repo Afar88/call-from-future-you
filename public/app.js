@@ -79,7 +79,8 @@ $("browser-call-btn").addEventListener("click", async () => {
       showError("browser call error: " + (e.message || e));
       backToForm();
     });
-    activeCall = device.connect({ params: { name: form.name, goal: form.goal } });
+    await device.register();
+    activeCall = await device.connect({ params: { name: form.name, goal: form.goal } });
     activeCall.on("accept", () => {
       $("form-card").classList.add("hidden");
       $("call-card").classList.remove("hidden");
