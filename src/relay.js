@@ -13,9 +13,16 @@ export class FutureSelfSession {
     this.log = logger;
     this.name = name;
     this.goal = goal;
+    // The opening line is spoken via the TwiML welcomeGreeting, so we fold it into the
+    // system prompt instead of an assistant message — several providers reject histories
+    // that start with anything but a user message.
     this.messages = [
-      { role: "system", content: buildSystemPrompt({ name, goal }) },
-      { role: "assistant", content: buildOpeningLine({ name, goal }) },
+      {
+        role: "system",
+        content:
+          buildSystemPrompt({ name, goal }) +
+          `\n\nYou have already opened the call by saying: "${buildOpeningLine({ name, goal })}" — they heard it. Continue naturally from there.`,
+      },
     ];
     this.exchangeCount = 0;
     this.busy = false;

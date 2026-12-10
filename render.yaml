@@ -24,7 +24,7 @@ services:
       - key: LLM_BASE_URL
         value: https://api.otari.ai/api/v1
       - key: LLM_MODEL
-        value: google/gemini-3-flash
+        value: google/gemini-3.1-flash-lite
       - key: PUBLIC_BASE_URL
         value: https://call-from-future-you.onrender.com
       - key: NODE_VERSION

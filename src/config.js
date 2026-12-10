@@ -25,7 +25,7 @@ export const config = {
   llm: {
     baseUrl: env.LLM_BASE_URL || "https://api.otari.ai/api/v1",
     apiKey: env.LLM_API_KEY || env.OTARI_API_KEY || "",
-    model: env.LLM_MODEL || "google/gemini-3-flash",
+    model: env.LLM_MODEL || "google/gemini-3.1-flash-lite",
     timeoutMs: num(env.LLM_TIMEOUT_MS, 8000),
     maxTokens: num(env.LLM_MAX_TOKENS, 220),
   },
