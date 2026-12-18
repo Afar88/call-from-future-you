@@ -9,46 +9,144 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📞</text></svg>">
 </head>
 <body>
-<main>
-  <header>
-    <h1>📞 Call From Future You</h1>
-    <p>Your phone rings. The caller is you — ten years from now, calling to tell you it worked.</p>
-  </header>
 
-  <section class="card" id="form-card">
-    <label for="name">Your first name</label>
-    <input type="text" id="name" autocomplete="given-name" placeholder="Destiny" maxlength="60">
-
-    <label for="goal">The one goal you're working towards</label>
-    <textarea id="goal" placeholder="e.g. become a software engineer and build things people use" maxlength="300"></textarea>
-
-    <label for="phone">Your phone number <span class="muted">(international format)</span></label>
-    <input type="tel" id="phone" autocomplete="tel" placeholder="+234 801 234 5678">
-
-    <label class="confirm-row">
-      <input type="checkbox" id="confirm">
-      <span>I want future-me to call this number. I understand calls cost a little credit and last at most 3 minutes.</span>
-    </label>
-
-    <div class="btn-row">
-      <button class="big-btn" id="phone-call-btn">📱 Call my phone</button>
-      <button class="big-btn secondary" id="browser-call-btn">🎧 Talk in browser</button>
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="phone-visual" aria-hidden="true">
+      <div class="phone-ring"></div>
+      <div class="phone-ring r2"></div>
+      <div class="phone-ring r3"></div>
+      <div class="phone-icon"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <div class="caller-id">
+        <span class="caller-label">incoming call</span>
+        <span class="caller-name">you, ten years from now</span>
+      </div>
     </div>
-    <p class="muted small center">Browser calls are free-ish and instant — no phone needed.</p>
-    <p id="form-error" class="error"></p>
-  </section>
+    <h1>The phone rings.<br>It's <em>you</em> — ten years from now.</h1>
+    <p class="hero-sub">
+      They remember the nights you almost quit. They know how it all turned out.
+      And they're calling to tell you about it — live, in a real voice, on a real phone call.
+    </p>
+    <a class="cta-btn" href="#begin">Answer the future</a>
+    <p class="hero-fine">free to try · takes 30 seconds · the call caps itself at 3 minutes</p>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">↓</div>
+</section>
 
-  <section class="card hidden" id="call-card">
-    <div class="live-dot"></div>
-    <h2 id="call-state">Connecting…</h2>
-    <p class="muted" id="call-hint">Speak naturally. Interrupt any time — they're you, they won't mind.</p>
-    <button class="big-btn" id="hangup-btn">Hang up</button>
-  </section>
+<!-- ══════════ HOW IT WORKS ══════════ -->
+<section class="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Say your name and one goal</h3>
+      <p>The one you're actually working towards. Make it real — the call is better that way.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Your phone rings in seconds</h3>
+      <p>A real call to any number worldwide — or talk instantly in your browser, no number needed.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Talk to the you who made it</h3>
+      <p>Ask anything. Interrupt them mid-sentence. They answer in character — because they <em>are</em> you.</p>
+    </div>
+  </div>
+</section>
 
-  <footer class="muted small center">
-    Built for the Twilio Voice AI Hackathon · <a href="https://github.com/Afar88/call-from-future-you">source</a>
-  </footer>
-</main>
+<!-- ══════════ A CALL FEELS LIKE ══════════ -->
+<section class="feel">
+  <h2>What a call feels like</h2>
+  <div class="convo">
+    <div class="line them">
+      <span class="who">future you</span>
+      <p>"Hey — it's you. Well, it's me. It's us. I know exactly when you're catching this call…"</p>
+    </div>
+    <div class="line you">
+      <span class="who">you</span>
+      <p>"Wait — did it really work? Did we actually make it?"</p>
+    </div>
+    <div class="line them">
+      <span class="who">future you</span>
+      <p>"Yeah. It worked. Not the way you think it will — it never is. But the thing you're doing tonight? That mattered more than any of it…"</p>
+    </div>
+    <div class="line them">
+      <span class="who">future you</span>
+      <p>"…and before you go — one thing. This week. Small enough that you can't say no."</p>
+    </div>
+  </div>
+  <p class="feel-note">
+    Every call ends with one concrete step for the week ahead — because the future is built in the present.
+  </p>
+</section>
+
+<!-- ══════════ WHY IT FEELS REAL ══════════ -->
+<section class="why">
+  <h2>Why it feels like a person, not a bot</h2>
+  <div class="why-grid">
+    <div class="why-item">
+      <h3>Answers in about a second</h3>
+      <p>Responses stream sentence-by-sentence, so the rhythm is a phone call — not a walkie-talkie.</p>
+    </div>
+    <div class="why-item">
+      <h3>You can interrupt</h3>
+      <p>Talk over them and they stop and listen, the way you'd interrupt yourself. Barge-in just works.</p>
+    </div>
+    <div class="why-item">
+      <h3>It never breaks character</h3>
+      <p>Not a motivational speaker — it's specific about <em>your</em> goal, <em>your</em> decade, <em>your</em> almost-quit moments.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BEGIN (the app) ══════════ -->
+<section class="begin" id="begin">
+  <h2>Ready when you are</h2>
+  <p class="begin-sub">First name and one goal. That's all future-you needs.</p>
+
+  <main>
+    <section class="card" id="form-card">
+      <label for="name">Your first name</label>
+      <input type="text" id="name" autocomplete="given-name" placeholder="Destiny" maxlength="60">
+
+      <label for="goal">The one goal you're working towards</label>
+      <textarea id="goal" placeholder="e.g. become a software engineer and build things people use" maxlength="300"></textarea>
+
+      <label for="phone">Your phone number <span class="muted">(international format — only for phone calls)</span></label>
+      <input type="tel" id="phone" autocomplete="tel" placeholder="+234 801 234 5678">
+
+      <label class="confirm-row">
+        <input type="checkbox" id="confirm">
+        <span>I want future-me to call this number. I understand calls cost a little credit and last at most 3 minutes.</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="big-btn" id="phone-call-btn">Call my phone</button>
+        <button class="big-btn secondary" id="browser-call-btn">Talk in browser</button>
+      </div>
+      <p class="muted small center">Browser calls are instant — no phone number needed.</p>
+      <p id="form-error" class="error"></p>
+    </section>
+
+    <section class="card hidden" id="call-card">
+      <div class="live-dot"></div>
+      <h2 id="call-state">Connecting…</h2>
+      <p class="muted" id="call-hint">Speak naturally. Interrupt any time — they're you, they won't mind.</p>
+      <button class="big-btn" id="hangup-btn">Hang up</button>
+    </section>
+  </main>
+</section>
+
+<footer class="site-foot">
+  <p>
+    Built for the <b>Twilio Voice AI Hackathon</b> — Conversation Relay, Voice SDK, streaming AI.
+    <a href="https://github.com/Afar88/call-from-future-you">Source</a> · MIT licensed
+  </p>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@twilio/voice-sdk@2/dist/twilio.min.js"></script>
 <script src="app.js"></script>
 </body>
