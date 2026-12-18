@@ -1,5 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const errBox = $("form-error");
+const btnHTML = {};
+function setBtn(btn, html) {
+  if (!(btn.id in btnHTML)) btnHTML[btn.id] = btn.innerHTML;
+  btn.innerHTML = html;
+}
+function resetBtn(btn) {
+  if (btn.id in btnHTML) btn.innerHTML = btnHTML[btn.id];
+}
 
 function showError(msg) {
   errBox.textContent = msg || "";
@@ -31,7 +39,7 @@ $("phone-call-btn").addEventListener("click", async () => {
   if (!form.phone) return showError("your phone number is required for a phone call");
   const btn = $("phone-call-btn");
   btn.disabled = true;
-  btn.textContent = "📱 Ringing the future…";
+  setBtn(btn, "Ringing the future…");
   try {
     const res = await fetch("/api/call", {
       method: "POST",
@@ -44,13 +52,13 @@ $("phone-call-btn").addEventListener("click", async () => {
     $("call-card").classList.remove("hidden");
     $("call-state").textContent = "Your phone is ringing!";
     $("call-hint").textContent = "Answer it — it's you, ten years from now. Speak naturally and interrupt any time.";
-    $("hangup-btn").textContent = "Done — back to the form";
+    setBtn($("hangup-btn"), "Done — back to the form");
     $("hangup-btn").onclick = () => location.reload();
   } catch (e) {
     showError(e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "📱 Call my phone";
+    resetBtn(btn);
   }
 });
 
@@ -70,7 +78,7 @@ $("browser-call-btn").addEventListener("click", async () => {
   if (bad) return showError(bad);
   const btn = $("browser-call-btn");
   btn.disabled = true;
-  btn.textContent = "🎧 Connecting…";
+  setBtn(btn, "Connecting…");
   try {
     const res = await fetch("/api/token", {
       method: "POST",
@@ -90,19 +98,19 @@ $("browser-call-btn").addEventListener("click", async () => {
       $("form-card").classList.add("hidden");
       $("call-card").classList.remove("hidden");
       $("call-state").textContent = `You're talking to future-${form.name || "you"}`;
-      $("hangup-btn").textContent = "Hang up";
+      setBtn($("hangup-btn"), "Hang up");
       $("hangup-btn").onclick = hangup;
     });
     activeCall.on("disconnect", () => {
       $("call-state").textContent = "Call ended — go do the thing.";
-      $("hangup-btn").textContent = "Back to the form";
+      setBtn($("hangup-btn"), "Back to the form");
       $("hangup-btn").onclick = () => location.reload();
     });
   } catch (e) {
     showError(e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "🎧 Talk in browser";
+    resetBtn(btn);
   }
 });
 
