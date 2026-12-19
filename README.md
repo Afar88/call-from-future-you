@@ -24,6 +24,16 @@ An entry for the **Twilio Voice AI Hackathon, Track 2: The Voice-First NPC**.
 
 A user opens a simple web page and enters their first name, their phone number, and one goal they're working towards. Their phone rings — and the caller is their future self, ten years on. Future-them is warm, proud and specific: the goal is already achieved, they react to whatever you say, answer questions about your (their) life, and never break character. The call always ends with one concrete thing to do this week.
 
+## The callback promise (new)
+
+Most voice AI demos end when the call ends. This one doesn't — that's the point:
+
+- **Future-you makes a promise.** If the caller leaves the callback opt-in on (it's on by default, with the consent text next to it), the call ends the way the persona always ended it — "I'll call you back next week to check" — except now it's *true*.
+- **The step lands as a text.** Seconds after the call, the server extracts the one concrete weekly step from the transcript (one cheap LLM pass) and sends it by SMS: the thing you promised yourself, in writing, in your pocket.
+- **Seven days later the phone rings.** A scheduler scans due callbacks every minute (and catches up on overdue ones after any restart). The callback is a second ConversationRelay session with a different persona: *"So — did you do it?"* It knows the original goal, the step, and what the caller said last week. Did it → genuine pride plus the next step. Didn't → zero guilt, the step gets smaller until it's trivially easy. Either way it ends with a promise to call again.
+
+Privacy shape: phone numbers and call notes live in a JSON file in `data/` (gitignored, server-side only, never in the browser). Callbacks only ever go to numbers that ticked the box on a call they themselves placed. `CALLBACK_DAYS` env var controls the delay (default 7).
+
 ## How it's built
 
 ```
@@ -68,6 +78,7 @@ No secrets in the repo — everything is env vars. Twilio webhook signature vali
 
 ## Changelog
 
+- **2026-12-19** — The callback promise: post-call SMS with the extracted weekly step, plus a scheduler that actually calls back 7 days later with a check-in persona ("did you do it?"). Consent checkbox in the call form, opt-out by unticking. 14/14 tests.
 - **2026-12-10** — Voice audition hook: `?voice=<elevenlabs-voice-id>` URL param overrides the TTS voice for a browser call.
 - **2026-12-10** — Added in-memory transcript capture of recent calls at `/api/debug/transcripts` for end-to-end voice-loop verification.
 - **2026-12-10** — Fixed browser calling: Voice SDK v2 `device.connect()` returns a Promise and the device must register first; found via live test call.

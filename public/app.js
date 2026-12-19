@@ -20,6 +20,7 @@ function readForm() {
     goal: $("goal").value.trim(),
     phone: $("phone").value.trim(),
     confirm: $("confirm").checked,
+    callback: $("callback") ? $("callback").checked : false,
   };
 }
 
