@@ -30,6 +30,10 @@ export const config = {
     maxTokens: num(env.LLM_MAX_TOKENS, 220),
   },
 
+  followup: {
+    callbackDays: num(env.CALLBACK_DAYS, 7),
+  },
+
   limits: {
     maxCallMinutes: num(env.MAX_CALL_MINUTES, 3),
     callsPerNumberPerDay: num(env.CALLS_PER_NUMBER_PER_DAY, 2),

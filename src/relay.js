@@ -1,5 +1,5 @@
 // One Conversation Relay websocket = one call with your future self.
-import { buildSystemPrompt, buildOpeningLine } from "./persona.js";
+import { buildSystemPrompt, buildOpeningLine, buildCallbackSystemPrompt, buildCallbackOpeningLine } from "./persona.js";
 import { streamSentences, trimHistory } from "./llm.js";
 import { config } from "./config.js";
 
@@ -23,20 +23,28 @@ function recordTranscript(session, entry) {
 }
 
 export class FutureSelfSession {
-  constructor(ws, { name, goal, logger = console }) {
+  constructor(ws, { name, goal, phone = "", callbackOn = false, mode = "first", step = "", highlights = "", logger = console }) {
     this.ws = ws;
     this.log = logger;
     this.name = name;
     this.goal = goal;
+    this.phone = phone;
+    this.callbackOn = callbackOn;
+    this.mode = mode;
+    this.step = step;
+    this.highlights = highlights;
     // The opening line is spoken via the TwiML welcomeGreeting, so we fold it into the
     // system prompt instead of an assistant message — several providers reject histories
     // that start with anything but a user message.
+    const isCallback = mode === "callback";
+    const system = isCallback
+      ? buildCallbackSystemPrompt({ name, goal, step, highlights })
+      : buildSystemPrompt({ name, goal });
+    const opening = isCallback ? buildCallbackOpeningLine({ name, step }) : buildOpeningLine({ name, goal });
     this.messages = [
       {
         role: "system",
-        content:
-          buildSystemPrompt({ name, goal }) +
-          `\n\nYou have already opened the call by saying: "${buildOpeningLine({ name, goal })}" — they heard it. Continue naturally from there.`,
+        content: system + `\n\nYou have already opened the call by saying: "${opening}" — they heard it. Continue naturally from there.`,
       },
     ];
     this.exchangeCount = 0;
@@ -48,7 +56,9 @@ export class FutureSelfSession {
   }
 
   openingLine() {
-    return buildOpeningLine({ name: this.name, goal: this.goal });
+    return this.mode === "callback"
+      ? buildCallbackOpeningLine({ name: this.name, step: this.step })
+      : buildOpeningLine({ name: this.name, goal: this.goal });
   }
 
   async handlePrompt(text) {
@@ -106,7 +116,7 @@ export class FutureSelfSession {
   }
 }
 
-export function attachRelay(ws, logger = console) {
+export function attachRelay(ws, logger = console, hooks = {}) {
   let session = null;
   const killTimer = setTimeout(() => {
     send(ws, { type: "end", handoffData: JSON.stringify({ reason: "max-duration" }) });
@@ -121,7 +131,16 @@ export function attachRelay(ws, logger = console) {
         const name = String(params.name || "friend").slice(0, 60);
         const goal = String(params.goal || "something that matters to you").slice(0, 300);
         logger.info?.(`[relay] setup call=${msg.callSid} name=${name}`);
-        session = new FutureSelfSession(ws, { name, goal, logger });
+        session = new FutureSelfSession(ws, {
+          name,
+          goal,
+          phone: String(params.phone || "").slice(0, 20),
+          callbackOn: params.cb === "1",
+          mode: params.mode === "callback" ? "callback" : "first",
+          step: String(params.step || "").slice(0, 200),
+          highlights: String(params.highlights || "").slice(0, 500),
+          logger,
+        });
         break;
       }
       case "prompt":
@@ -140,6 +159,22 @@ export function attachRelay(ws, logger = console) {
 
   ws.on("close", () => {
     clearTimeout(killTimer);
-    if (session) session.ended = true;
+    if (session) {
+      session.ended = true;
+      if (session.mode === "first" && session.exchangeCount > 0 && hooks.onCallEnd) {
+        const t = recentTranscripts.find((x) => x.id === session.transcriptId);
+        try {
+          hooks.onCallEnd({
+            name: session.name,
+            goal: session.goal,
+            phone: session.phone,
+            callbackOn: session.callbackOn,
+            transcript: t ? t.entries : [],
+          });
+        } catch (err) {
+          logger.warn?.(`[relay] onCallEnd hook error: ${err.message}`);
+        }
+      }
+    }
   });
 }

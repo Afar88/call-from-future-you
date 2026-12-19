@@ -8,6 +8,7 @@ import { config } from "./src/config.js";
 import { attachRelay, getTranscripts } from "./src/relay.js";
 import { createOutboundCall, createVoiceToken, isValidSignature } from "./src/twilioApi.js";
 import { buildTwiml, validPhone } from "./src/twiml.js";
+import { extractStep, sendSms, smsBody, startScheduler, addCallback } from "./src/followup.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const log = {
@@ -79,7 +80,7 @@ app.get("/health", (_req, res) => {
 // PSTN outbound call
 app.post("/api/call", async (req, res) => {
   try {
-    const { name, phone, goal, confirm } = req.body || {};
+    const { name, phone, goal, confirm, callback } = req.body || {};
     if (!confirm) return res.status(400).json({ error: "please tick the confirmation box first" });
     const cleanName = String(name || "").trim().slice(0, 60);
     const cleanGoal = String(goal || "").trim().slice(0, 300);
@@ -97,7 +98,10 @@ app.post("/api/call", async (req, res) => {
     if (blocked) return res.status(429).json({ error: blocked });
 
     const base = config.publicBaseUrl || `https://${req.headers.host}`;
-    const twimlUrl = `${base}/twiml?name=${encodeURIComponent(cleanName)}&goal=${encodeURIComponent(cleanGoal)}`;
+    const wantsCallback = callback === true || callback === "1" || callback === "yes";
+    const twimlUrl =
+      `${base}/twiml?name=${encodeURIComponent(cleanName)}&goal=${encodeURIComponent(cleanGoal)}` +
+      `&phone=${encodeURIComponent(cleanPhone)}${wantsCallback ? "&cb=1" : ""}`;
     const call = await createOutboundCall({
       accountSid: config.twilio.accountSid,
       authToken: config.twilio.authToken,
@@ -155,7 +159,19 @@ app.all("/twiml", (req, res) => {
   }
   activeCalls += 1;
   setTimeout(() => { activeCalls = Math.max(0, activeCalls - 1); }, config.limits.maxCallMinutes * 60_000 + 30_000);
-  res.type("text/xml").send(buildTwiml({ wsUrl: publicWsUrl(req), name, goal, voice: params.voice }));
+  res.type("text/xml").send(
+    buildTwiml({
+      wsUrl: publicWsUrl(req),
+      name,
+      goal,
+      voice: params.voice,
+      mode: params.mode === "callback" ? "callback" : "first",
+      phone: String(params.phone || "").slice(0, 20),
+      cb: params.cb === "1" ? "1" : "",
+      step: String(params.step || "").slice(0, 200),
+      highlights: String(params.highlights || "").slice(0, 500),
+    })
+  );
 });
 
 app.post("/api/call-status", (req, res) => {
@@ -172,6 +188,56 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "something went wrong on our side" });
 });
 
+// ---------- follow-through: SMS + the callback promise ----------
+function placeCallbackCall(cb) {
+  const base = config.publicBaseUrl;
+  if (!base) return Promise.reject(new Error("PUBLIC_BASE_URL not set — can't build callback twiml URL"));
+  const q = new URLSearchParams({
+    mode: "callback",
+    name: cb.name,
+    goal: cb.goal,
+    step: cb.step,
+    highlights: cb.highlights || "",
+  });
+  return createOutboundCall({
+    accountSid: config.twilio.accountSid,
+    authToken: config.twilio.authToken,
+    from: config.twilio.phoneNumber,
+    to: cb.phone,
+    twimlUrl: `${base}/twiml?${q}`,
+  });
+}
+
+async function onCallEnd({ name, goal, phone, callbackOn, transcript }) {
+  if (!phone || !config.twilio.accountSid) return; // browser calls can't be texted or called back
+  try {
+    const step = await extractStep({ transcript, goal });
+    if (!step) return log.info("[followup] no concrete step found — nothing to follow up on");
+    const callerSaid = transcript
+      .filter((e) => e.who === "caller" && e.text.length > 15)
+      .slice(-3)
+      .map((e) => e.text.slice(0, 120))
+      .join(" | ");
+    try {
+      await sendSms({ to: phone, body: smsBody({ name, step, callbackOn }).slice(0, 320) });
+      log.info(`[followup] sms sent to ${phone.slice(0, 5)}…`);
+    } catch (err) {
+      log.warn(`[followup] sms failed: ${err.message}`);
+    }
+    if (callbackOn && config.publicBaseUrl) {
+      const dueAt = new Date(Date.now() + config.followup.callbackDays * 24 * 3600_000).toISOString();
+      const id = addCallback({ phone, name, goal, step, highlights: callerSaid, createdAt: new Date().toISOString(), dueAt });
+      log.info(`[followup] callback ${id} scheduled for ${dueAt}`);
+    }
+  } catch (err) {
+    log.warn(`[followup] onCallEnd error: ${err.message}`);
+  }
+}
+
+if (config.twilio.accountSid && config.twilio.authToken && config.publicBaseUrl) {
+  startScheduler({ placeCall: placeCallbackCall, log });
+}
+
 // ---------- websocket ----------
 const server = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true });
@@ -180,6 +246,6 @@ server.on("upgrade", (req, socket, head) => {
   if (p !== "/relay") return socket.destroy();
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
 });
-wss.on("connection", (ws) => attachRelay(ws, log));
+wss.on("connection", (ws) => attachRelay(ws, log, { onCallEnd }));
 
 server.listen(config.port, () => log.info(`Call From Future You listening on :${config.port}`));
